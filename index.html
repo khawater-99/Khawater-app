@@ -22,6 +22,8 @@
       --warning-text: #9a6700;
       --info-bg: #eaf4fc;
       --info-text: #1b659d;
+      --purple-bg: #f3e8ff;
+      --purple-text: #6b21a8;
     }
 
     * {
@@ -39,7 +41,7 @@
     }
 
     .container {
-      max-width: 980px;
+      max-width: 1020px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -174,7 +176,7 @@
     /* بطاقات الإحصائيات */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -194,13 +196,46 @@
     }
 
     .stat-value {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: var(--dark-slate);
     }
 
     .stat-value.green {
       color: var(--primary-green-dark);
+    }
+
+    .stat-value.red {
+      color: var(--accent-red);
+    }
+
+    .commission-box {
+      background: var(--soft-green);
+      border: 1.5px solid var(--primary-green);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .commission-rate-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .commission-rate-control input {
+      width: 82px;
+      padding: 6px 10px;
+      margin-bottom: 0;
+      font-weight: 800;
+      text-align: center;
+      background: #fff;
     }
 
     /* التبويبات */
@@ -340,7 +375,7 @@
     }
 
     .filters-row input, .filters-row select {
-      max-width: 240px;
+      max-width: 220px;
       margin-bottom: 0;
     }
 
@@ -377,6 +412,13 @@
       color: var(--dark-slate);
     }
 
+    .badges-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .type-pill {
       font-size: 0.78rem;
       font-weight: 700;
@@ -397,6 +439,30 @@
     .type-other {
       background: #f3f4f6;
       color: #374151;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .status-pill.shot {
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+
+    .status-pill.montage {
+      background: var(--purple-bg);
+      color: var(--purple-text);
+    }
+
+    .status-pill.published {
+      background: var(--soft-green);
+      color: var(--primary-green-dark);
     }
 
     .appt-meta {
@@ -437,7 +503,15 @@
       color: var(--muted-text);
     }
 
-    /* جدول صلاحيات الموظفين */
+    .quick-status-select {
+      width: auto;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      margin-bottom: 0;
+    }
+
+    /* الجداول */
     .table-wrap {
       overflow-x: auto;
     }
@@ -495,7 +569,6 @@
 </head>
 <body>
 
-  <!-- شعار افتراضي مدمج بصيغة SVG قريب من هوية خواطر الزبداني، ويمكنك استبداله بملف logo.png بجانب index.html -->
   <script>
     const DEFAULT_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
@@ -570,9 +643,32 @@
         <div class="stat-label">مواعيد اليوم</div>
         <div id="statTodayAppts" class="stat-value green">0</div>
       </div>
-      <div id="financialStatsCard" class="stat-card hidden">
-        <div class="stat-label">إجمالي الأسعار / المدفوع / المتبقي</div>
-        <div id="statFinancials" class="stat-value green" style="font-size:1rem;">0 / 0 / 0</div>
+      <div id="shootingTotalCard" class="stat-card hidden">
+        <div class="stat-label">إجمالي مبالغ التصوير الكاملة</div>
+        <div id="statShootingTotal" class="stat-value green">0</div>
+      </div>
+      <div id="adminBalanceCard" class="stat-card hidden">
+        <div class="stat-label">رصيدي كمدير (<span id="rateLabelSpan">25</span>% من الإعلانات)</div>
+        <div id="statManagerBalance" class="stat-value green">0</div>
+      </div>
+      <div id="expensesStatCard" class="stat-card">
+        <div class="stat-label">إجمالي المصاريف</div>
+        <div id="statExpensesTotal" class="stat-value red">0</div>
+      </div>
+    </section>
+
+    <!-- شريط رصيد المدير ونسبة الإعلانات القابلة للتعديل -->
+    <section id="managerRateBar" class="commission-box hidden">
+      <div>
+        <div style="font-weight:800; color:var(--primary-green-dark);">💼 احتساب رصيد المدير على الإعلانات فقط</div>
+        <div style="font-size:0.82rem; color:var(--muted-text);">
+          إجمالي مبالغ الإعلانات التجارية: <strong id="adsTotalText">0</strong> — يمكنك تعديل النسبة يدوياً في أي وقت (مثلاً 25% أو 30%).
+        </div>
+      </div>
+      <div class="commission-rate-control">
+        <label for="managerRateInput" style="margin:0;">النسبة (%):</label>
+        <input type="number" id="managerRateInput" min="0" max="100" step="0.5" value="25" />
+        <button id="saveRateBtn" type="button" class="btn btn-primary btn-sm">حفظ النسبة</button>
       </div>
     </section>
 
@@ -580,6 +676,7 @@
     <nav class="tabs-bar">
       <button class="tab-btn active" data-tab="appointmentsTab">📅 المواعيد</button>
       <button class="tab-btn" data-tab="addApptTab">➕ إضافة موعد جديد</button>
+      <button id="expensesTabBtn" class="tab-btn" data-tab="expensesTab">💸 المصاريف</button>
       <button id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab">🛡️ إدارة صلاحيات الأسعار</button>
     </nav>
 
@@ -597,6 +694,13 @@
           <option value="تقرير صحفي">تقرير صحفي</option>
           <option value="تغطية ميدانية">تغطية ميدانية</option>
           <option value="مونتاج / أخرى">مونتاج / أخرى</option>
+        </select>
+        <select id="filterStatus">
+          <option value="ALL">كل الحالات</option>
+          <option value="قيد الانتظار">قيد الانتظار</option>
+          <option value="تم التصوير">تم التصوير</option>
+          <option value="تم المونتاج">تم المونتاج</option>
+          <option value="تم النشر">تم النشر</option>
         </select>
         <input type="text" id="filterSearch" placeholder="بحث بالعميل أو الموقع أو الموظف..." />
         <button id="clearFiltersBtn" class="btn btn-outline btn-sm">إعادة ضبط</button>
@@ -622,6 +726,16 @@
               <option value="تقرير صحفي">تقرير صحفي</option>
               <option value="تغطية ميدانية">تغطية ميدانية</option>
               <option value="مونتاج / أخرى">مونتاج / أخرى</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="apptStatus">حالة الموعد *</label>
+            <select id="apptStatus" required>
+              <option value="قيد الانتظار">قيد الانتظار</option>
+              <option value="تم التصوير">تم التصوير</option>
+              <option value="تم المونتاج">تم المونتاج</option>
+              <option value="تم النشر">تم النشر</option>
             </select>
           </div>
 
@@ -691,6 +805,59 @@
       </form>
     </section>
 
+    <!-- تبويب المصاريف -->
+    <section id="expensesTab" class="card hidden">
+      <div class="card-title">
+        <span>إدارة المصاريف</span>
+      </div>
+
+      <form id="expenseForm" style="margin-bottom:18px;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="expenseTitle">بيان المصروف *</label>
+            <input type="text" id="expenseTitle" required placeholder="مثال: بنزين، كابل، بطارية، صيانة..." />
+          </div>
+          <div class="form-group">
+            <label for="expenseAmount">المبلغ *</label>
+            <input type="number" step="0.01" id="expenseAmount" required placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label for="expenseCurrency">العملة</label>
+            <select id="expenseCurrency">
+              <option value="$">$ (دولار)</option>
+              <option value="ل.س">ل.س</option>
+              <option value="€">€ (يورو)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="expenseDate">التاريخ *</label>
+            <input type="date" id="expenseDate" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="expenseNotes">ملاحظات</label>
+          <input type="text" id="expenseNotes" placeholder="تفاصيل إضافية (اختياري)" />
+        </div>
+        <button type="submit" class="btn btn-primary">إضافة مصروف</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>البيان</th>
+              <th>المبلغ</th>
+              <th>التاريخ</th>
+              <th>ملاحظات</th>
+              <th>أضافه</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="expensesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- تبويب إدارة صلاحيات الأسعار (للمدير فقط) -->
     <section id="adminTab" class="card hidden">
       <div class="card-title">
@@ -755,8 +922,12 @@
     const TELEGRAM_BOT_TOKEN = "9252378731:AAEL2qVmirK3C7PnGDq6h2Usk8jEEAuGc_0";
     const TELEGRAM_CHAT_ID = "8046947231";
 
-    // ملاحظة أمنية: في تطبيقات المتصفح، التوكن المضمن في الواجهة يكون ظاهراً في كود الصفحة؛
-    // يفضل تجديد التوكن من @BotFather دورياً أو نقله إلى Cloud Function / Webhook لاحقاً.
+    const STATUS_OPTIONS = [
+      "قيد الانتظار",
+      "تم التصوير",
+      "تم المونتاج",
+      "تم النشر"
+    ];
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -766,9 +937,14 @@
     let isAdmin = false;
     let canSeePrices = false;
     let allAppointments = [];
+    let allExpenses = [];
     let staffUsers = [];
+    let managerAdRate = 25;
     let unsubAppts = null;
+    let unsubExpenses = null;
     let unsubStaff = null;
+    let unsubSettings = null;
+    let reminderInterval = null;
 
     const el = (id) => document.getElementById(id);
 
@@ -790,6 +966,19 @@
         .replace(/"/g, "&quot;");
     }
 
+    function normalizeStatus(status) {
+      if (status === "تم التسليم للمونتاج") return "تم المونتاج";
+      return status || "قيد الانتظار";
+    }
+
+    function getStatusClass(status) {
+      const st = normalizeStatus(status);
+      if (st === "تم التصوير") return "status-pill shot";
+      if (st === "تم المونتاج") return "status-pill montage";
+      if (st === "تم النشر") return "status-pill published";
+      return "status-pill";
+    }
+
     async function sendTelegramNotification(text) {
       if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
       try {
@@ -807,6 +996,42 @@
       }
     }
 
+    // فحص المواعيد التي تبدأ خلال ساعة تقريباً وإرسال تذكير مرة واحدة لكل موعد
+    function checkOneHourReminders() {
+      if (!currentUser || !allAppointments.length) return;
+      const now = new Date();
+      const sentKey = "khawater_reminded_ids_v1";
+      let remindedIds = [];
+      try {
+        remindedIds = JSON.parse(localStorage.getItem(sentKey) || "[]");
+      } catch (_) {
+        remindedIds = [];
+      }
+
+      allAppointments.forEach(async (appt) => {
+        if (!appt.date || !appt.timeFrom || remindedIds.includes(appt.id)) return;
+        const apptStart = new Date(`${appt.date}T${appt.timeFrom}`);
+        if (isNaN(apptStart.getTime())) return;
+
+        const diffMinutes = (apptStart.getTime() - now.getTime()) / 60000;
+        if (diffMinutes >= 50 && diffMinutes <= 65) {
+          remindedIds.push(appt.id);
+          localStorage.setItem(sentKey, JSON.stringify(remindedIds.slice(-200)));
+
+          const msg =
+            `⏰ <b>تذكير بموعد بعد ساعة — خواطر الزبداني</b>\n` +
+            `🎬 <b>النوع:</b> ${escapeHtml(appt.type || "")}\n` +
+            `📌 <b>الموعد:</b> ${escapeHtml(appt.title || "")}\n` +
+            `🗓 <b>اليوم:</b> ${escapeHtml(appt.date)} | ⏰ <b>الساعة:</b> ${escapeHtml(appt.timeFrom)}\n` +
+            `🏢 <b>العميل:</b> ${escapeHtml(appt.client || "")}\n` +
+            `📍 <b>الموقع:</b> ${escapeHtml(appt.location || "")}\n` +
+            `📊 <b>الحالة:</b> ${escapeHtml(normalizeStatus(appt.status))}`;
+
+          await sendTelegramNotification(msg);
+        }
+      });
+    }
+
     // تسجيل الدخول
     el("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -822,7 +1047,10 @@
 
     el("logoutBtn").addEventListener("click", async () => {
       if (unsubAppts) unsubAppts();
+      if (unsubExpenses) unsubExpenses();
       if (unsubStaff) unsubStaff();
+      if (unsubSettings) unsubSettings();
+      if (reminderInterval) clearInterval(reminderInterval);
       await signOut(auth);
     });
 
@@ -860,7 +1088,6 @@
         canSeePrices = isAdmin ? true : Boolean(data.canSeePrices);
       }
 
-      // الاستماع الفوري لتغير صلاحية رؤية الأسعار لهذا المستخدم
       onSnapshot(userRef, (docSnap) => {
         if (docSnap.exists()) {
           const d = docSnap.data();
@@ -879,340 +1106,36 @@
       el("currentUserEmail").textContent = user.email;
 
       applyPermissionsUI();
+      startSettingsListener();
       startAppointmentsListener();
+      startExpensesListener();
 
       if (isAdmin) {
         startStaffListener();
       }
+
+      if (reminderInterval) clearInterval(reminderInterval);
+      checkOneHourReminders();
+      reminderInterval = setInterval(checkOneHourReminders, 60000);
     });
 
-    function applyPermissionsUI() {
-      el("roleBadge").textContent = isAdmin ? "مدير النظام" : "موظف";
-      el("roleBadge").className = "badge " + (isAdmin ? "badge-admin" : "badge-staff");
-
-      if (canSeePrices) {
-        el("pricePermBadge").textContent = "💰 صلاحية رؤية الأسعار: مفعّلة";
-        el("pricePermBadge").className = "badge badge-price-yes";
-        el("priceFieldsSection").classList.remove("hidden");
-        el("financialStatsCard").classList.remove("hidden");
-      } else {
-        el("pricePermBadge").textContent = "🔒 الأسعار مخفية";
-        el("pricePermBadge").className = "badge badge-price-no";
-        el("priceFieldsSection").classList.add("hidden");
-        el("financialStatsCard").classList.add("hidden");
-      }
-
-      if (isAdmin) {
-        el("adminTabBtn").classList.remove("hidden");
-      } else {
-        el("adminTabBtn").classList.add("hidden");
-      }
-    }
-
-    // التنقل بين التبويبات
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-
-        const targetId = btn.dataset.tab;
-        ["appointmentsTab", "addApptTab", "adminTab"].forEach((tabId) => {
-          el(tabId).classList.toggle("hidden", tabId !== targetId);
-        });
-      });
-    });
-
-    // الاستماع للمواعيد
-    function startAppointmentsListener() {
-      if (unsubAppts) unsubAppts();
-      const q = query(collection(db, "appointments"), orderBy("date", "asc"));
-      unsubAppts = onSnapshot(q, (snapshot) => {
-        allAppointments = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderAppointments();
+    function startSettingsListener() {
+      if (unsubSettings) unsubSettings();
+      const settingsRef = doc(db, "app_settings", "manager_finance");
+      unsubSettings = onSnapshot(settingsRef, (snap) => {
+        if (snap.exists() && typeof snap.data().adCommissionRate === "number") {
+          managerAdRate = snap.data().adCommissionRate;
+        } else {
+          managerAdRate = 25;
+        }
+        el("managerRateInput").value = managerAdRate;
+        el("rateLabelSpan").textContent = managerAdRate;
         renderStats();
       });
     }
 
-    // الاستماع للموظفين (للمدير فقط)
-    function startStaffListener() {
-      if (unsubStaff) unsubStaff();
-      unsubStaff = onSnapshot(collection(db, "staff_profiles"), (snapshot) => {
-        staffUsers = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderStaffPermissions();
-      });
-    }
-
-    function renderStaffPermissions() {
-      const tbody = el("staffPermissionsBody");
-      tbody.innerHTML = "";
-
-      staffUsers.forEach((u) => {
-        const userIsAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL;
-        const allowed = userIsAdmin ? true : Boolean(u.canSeePrices);
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(u.name || "-")}</strong> ${userIsAdmin ? '<span class="badge badge-admin">مدير</span>' : ""}</td>
-          <td>${escapeHtml(u.email || "-")}</td>
-          <td>${allowed ? '<span class="badge badge-price-yes">مسموح له رؤية الأسعار</span>' : '<span class="badge badge-price-no">مخفية عنه</span>'}</td>
-          <td>
-            ${
-              userIsAdmin
-                ? '<span style="color:var(--muted-text); font-size:0.8rem;">دائمة للمدير</span>'
-                : `<button class="btn btn-sm ${allowed ? "btn-danger" : "btn-primary"}" data-uid="${escapeHtml(u.id)}" data-next="${!allowed}">
-                    ${allowed ? "سحب الصلاحية" : "منح صلاحية الأسعار"}
-                   </button>`
-            }
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      tbody.querySelectorAll("button[data-uid]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const uid = btn.dataset.uid;
-          const nextVal = btn.dataset.next === "true";
-          await updateDoc(doc(db, "staff_profiles", uid), {
-            canSeePrices: nextVal,
-            updatedAt: new Date().toISOString()
-          });
-          showToast(nextVal ? "تم منح صلاحية رؤية الأسعار" : "تم سحب صلاحية رؤية الأسعار");
-        });
-      });
-    }
-
-    // حفظ أو تعديل موعد
-    el("appointmentForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const editId = el("editApptId").value;
-      const type = el("apptType").value;
-      const title = el("apptTitle").value.trim();
-      const date = el("apptDate").value;
-      const timeFrom = el("apptTimeFrom").value;
-      const timeTo = el("apptTimeTo").value;
-      const client = el("apptClient").value.trim();
-      const location = el("apptLocation").value.trim();
-      const phone = el("apptPhone").value.trim();
-      const notes = el("apptNotes").value.trim();
-
-      const totalPrice = canSeePrices ? Number(el("apptTotalPrice").value || 0) : 0;
-      const paidAmount = canSeePrices ? Number(el("apptPaidAmount").value || 0) : 0;
-      const currency = canSeePrices ? el("apptCurrency").value : "$";
-
-      const creatorName = currentUser.email.split("@")[0];
-
-      const payload = {
-        type,
-        title,
-        date,
-        timeFrom,
-        timeTo,
-        client,
-        location,
-        phone,
-        notes,
-        updatedAt: new Date().toISOString()
-      };
-
-      if (canSeePrices) {
-        payload.totalPrice = totalPrice;
-        payload.paidAmount = paidAmount;
-        payload.currency = currency;
-      }
-
-      try {
-        if (editId) {
-          await updateDoc(doc(db, "appointments", editId), payload);
-          showToast("تم تحديث الموعد بنجاح");
-          resetForm();
-          document.querySelector('.tab-btn[data-tab="appointmentsTab"]').click();
-        } else {
-          payload.createdByUid = currentUser.uid;
-          payload.createdByEmail = currentUser.email;
-          payload.createdByName = creatorName;
-          payload.createdAt = new Date().toISOString();
-          if (!canSeePrices) {
-            payload.totalPrice = 0;
-            payload.paidAmount = 0;
-            payload.currency = "$";
-          }
-
-          await addDoc(collection(db, "appointments"), payload);
-
-          const priceLine = canSeePrices && totalPrice > 0
-            ? `\n💰 <b>السعر:</b> ${totalPrice} ${escapeHtml(currency)} (مدفوع: ${paidAmount})`
-            : "";
-
-          const tgMsg =
-            `📅 <b>موعد جديد — خواطر الزبداني</b>\n` +
-            `👤 <b>بواسطة:</b> ${escapeHtml(creatorName)} (${escapeHtml(currentUser.email)})\n` +
-            `🎬 <b>النوع:</b> ${escapeHtml(type)}\n` +
-            `📌 <b>الموعد:</b> ${escapeHtml(title)}\n` +
-            `🗓 <b>اليوم:</b> ${escapeHtml(date)} | ⏰ <b>الساعة:</b> ${escapeHtml(timeFrom)}${timeTo ? " - " + escapeHtml(timeTo) : ""}\n` +
-            `🏢 <b>العميل:</b> ${escapeHtml(client)}\n` +
-            `📍 <b>الموقع:</b> ${escapeHtml(location)}` +
-            priceLine +
-            (notes ? `\n📝 <b>ملاحظات:</b> ${escapeHtml(notes)}` : "");
-
-          await sendTelegramNotification(tgMsg);
-          showToast("تم حفظ الموعد وإرسال إشعار تيليجرام");
-          resetForm();
-          document.querySelector('.tab-btn[data-tab="appointmentsTab"]').click();
-        }
-      } catch (err) {
-        console.error(err);
-        showToast("حدث خطأ أثناء حفظ الموعد");
-      }
-    });
-
-    function resetForm() {
-      el("appointmentForm").reset();
-      el("editApptId").value = "";
-      el("formHeading").textContent = "إضافة موعد جديد";
-      el("cancelEditBtn").classList.add("hidden");
-      el("saveApptBtn").textContent = "حفظ الموعد وإرسال إشعار تيليجرام";
-    }
-
-    el("cancelEditBtn").addEventListener("click", () => {
-      resetForm();
-      document.querySelector('.tab-btn[data-tab="appointmentsTab"]').click();
-    });
-
-    function renderStats() {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      el("statTotalAppts").textContent = allAppointments.length;
-      el("statTodayAppts").textContent = allAppointments.filter((a) => a.date === todayStr).length;
-
-      if (canSeePrices) {
-        let totalSum = 0;
-        let paidSum = 0;
-        allAppointments.forEach((a) => {
-          totalSum += Number(a.totalPrice || 0);
-          paidSum += Number(a.paidAmount || 0);
-        });
-        const remaining = totalSum - paidSum;
-        el("statFinancials").textContent = `${totalSum} / ${paidSum} / ${remaining}`;
-      }
-    }
-
-    function renderAppointments() {
-      const dateVal = el("filterDate").value;
-      const typeVal = el("filterType").value;
-      const searchVal = el("filterSearch").value.trim().toLowerCase();
-
-      const filtered = allAppointments.filter((a) => {
-        if (dateVal && a.date !== dateVal) return false;
-        if (typeVal !== "ALL" && a.type !== typeVal) return false;
-        if (searchVal) {
-          const hay = `${a.title || ""} ${a.client || ""} ${a.location || ""} ${a.createdByName || ""} ${a.notes || ""}`.toLowerCase();
-          if (!hay.includes(searchVal)) return false;
-        }
-        return true;
-      });
-
-      const list = el("appointmentsList");
-      list.innerHTML = "";
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<div style="text-align:center; color:var(--muted-text); padding:24px;">لا توجد مواعيد مطابقة للبحث حالياً.</div>`;
-        return;
-      }
-
-      filtered.forEach((a) => {
-        const isReport = a.type === "تقرير صحفي" || a.type === "تغطية ميدانية";
-        const isAd = a.type === "إعلان تجاري";
-        const pillClass = isAd ? "type-ad" : isReport ? "type-report" : "type-other";
-
-        const total = Number(a.totalPrice || 0);
-        const paid = Number(a.paidAmount || 0);
-        const rem = total - paid;
-        const cur = escapeHtml(a.currency || "$");
-
-        const priceHtml = canSeePrices
-          ? `<div class="appt-price-box">
-               <span>💰 السعر الإجمالي: ${total} ${cur}</span>
-               <span>✅ المدفوع: ${paid} ${cur}</span>
-               <span>⏳ المتبقي: ${rem} ${cur}</span>
-             </div>`
-          : "";
-
-        const canEditOrDelete = isAdmin || (currentUser && a.createdByUid === currentUser.uid);
-
-        const card = document.createElement("div");
-        card.className = `appt-card ${isReport ? "report" : ""}`;
-        card.innerHTML = `
-          <div class="appt-top">
-            <div class="appt-title">${escapeHtml(a.title)}</div>
-            <span class="type-pill ${pillClass}">${escapeHtml(a.type)}</span>
-          </div>
-          <div class="appt-meta">
-            <div>🗓 <strong>اليوم:</strong> ${escapeHtml(a.date)}</div>
-            <div>⏰ <strong>الساعة:</strong> ${escapeHtml(a.timeFrom)}${a.timeTo ? " - " + escapeHtml(a.timeTo) : ""}</div>
-            <div>🏢 <strong>العميل:</strong> ${escapeHtml(a.client)}</div>
-            <div>📍 <strong>الموقع:</strong> ${escapeHtml(a.location)}</div>
-            ${a.phone ? `<div>📞 <strong>الهاتف:</strong> ${escapeHtml(a.phone)}</div>` : ""}
-            ${a.notes ? `<div>📝 <strong>ملاحظات:</strong> ${escapeHtml(a.notes)}</div>` : ""}
-          </div>
-          ${priceHtml}
-          <div class="appt-footer">
-            <div>أضافه: <strong>${escapeHtml(a.createdByName || a.createdByEmail || "-")}</strong></div>
-            <div style="display:flex; gap:6px;">
-              ${canEditOrDelete ? `<button class="btn btn-outline btn-sm edit-btn" data-id="${escapeHtml(a.id)}">تعديل</button>` : ""}
-              ${isAdmin ? `<button class="btn btn-danger btn-sm del-btn" data-id="${escapeHtml(a.id)}">حذف</button>` : ""}
-            </div>
-          </div>
-        `;
-        list.appendChild(card);
-      });
-
-      list.querySelectorAll(".edit-btn").forEach((b) => {
-        b.addEventListener("click", () => {
-          const item = allAppointments.find((x) => x.id === b.dataset.id);
-          if (!item) return;
-          el("editApptId").value = item.id;
-          el("apptType").value = item.type || "إعلان تجاري";
-          el("apptTitle").value = item.title || "";
-          el("apptDate").value = item.date || "";
-          el("apptTimeFrom").value = item.timeFrom || "";
-          el("apptTimeTo").value = item.timeTo || "";
-          el("apptClient").value = item.client || "";
-          el("apptLocation").value = item.location || "";
-          el("apptPhone").value = item.phone || "";
-          el("apptNotes").value = item.notes || "";
-          if (canSeePrices) {
-            el("apptTotalPrice").value = item.totalPrice ?? "";
-            el("apptPaidAmount").value = item.paidAmount ?? "";
-            el("apptCurrency").value = item.currency || "$";
-          }
-          el("formHeading").textContent = "تعديل موعد";
-          el("cancelEditBtn").classList.remove("hidden");
-          el("saveApptBtn").textContent = "حفظ التعديلات";
-          document.querySelector('.tab-btn[data-tab="addApptTab"]').click();
-        });
-      });
-
-      list.querySelectorAll(".del-btn").forEach((b) => {
-        b.addEventListener("click", async () => {
-          if (!confirm("هل أنت متأكد من حذف هذا الموعد؟")) return;
-          await deleteDoc(doc(db, "appointments", b.dataset.id));
-          showToast("تم حذف الموعد");
-        });
-      });
-    }
-
-    ["filterDate", "filterType", "filterSearch"].forEach((id) => {
-      el(id).addEventListener("input", renderAppointments);
-      el(id).addEventListener("change", renderAppointments);
-    });
-
-    el("clearFiltersBtn").addEventListener("click", () => {
-      el("filterDate").value = "";
-      el("filterType").value = "ALL";
-      el("filterSearch").value = "";
-      renderAppointments();
-    });
-  </script>
-</body>
-</html>
+    el("saveRateBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const val = Number(el("managerRateInput").value);
+      if (isNaN(val) || val < 0 || val > 100) {
+        showToast("أدخل
