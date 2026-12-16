@@ -46,7 +46,6 @@
       padding: 16px;
     }
 
-    /* شاشة تسجيل الدخول */
     .login-wrapper {
       min-height: 92vh;
       display: flex;
@@ -103,7 +102,6 @@
       margin-bottom: 20px;
     }
 
-    /* الهيدر العلوي بعد الدخول */
     .top-header {
       background: var(--card-bg);
       border: 1.5px solid var(--border-color);
@@ -173,7 +171,6 @@
       color: #6b7280;
     }
 
-    /* بطاقات الإحصائيات */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
@@ -238,7 +235,6 @@
       background: #fff;
     }
 
-    /* التبويبات */
     .tabs-bar {
       display: flex;
       gap: 8px;
@@ -264,7 +260,6 @@
       border-color: var(--primary-green);
     }
 
-    /* البطاقات والنماذج */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -365,7 +360,6 @@
       border-radius: 9px;
     }
 
-    /* فلاتر المواعيد */
     .filters-row {
       display: flex;
       flex-wrap: wrap;
@@ -379,7 +373,6 @@
       margin-bottom: 0;
     }
 
-    /* بطاقة الموعد */
     .appointments-list {
       display: grid;
       gap: 12px;
@@ -511,7 +504,6 @@
       margin-bottom: 0;
     }
 
-    /* الجداول */
     .table-wrap {
       overflow-x: auto;
     }
@@ -604,17 +596,17 @@
 
       <form id="loginForm">
         <div class="form-group">
-          <label for="loginEmail">البريد الإلكتروني</label>
-          <input type="email" id="loginEmail" required placeholder="example@khawater.com" />
+          <label for="loginUsername">اسم المستخدم</label>
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="مثال: ahmad" />
         </div>
         <div class="form-group">
           <label for="loginPassword">كلمة المرور</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••" />
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">تسجيل الدخول</button>
         <div id="loginError" class="error-msg"></div>
       </form>
-      <div class="helper-note">يتم إنشاء حسابات الموظفين من لوحة Firebase Authentication.</div>
+      <div class="helper-note">أدخل اسم المستخدم فقط (مثل: ahmad) وكلمة المرور.</div>
     </div>
   </div>
 
@@ -669,7 +661,7 @@
       <div>
         <div style="font-weight:800; color:var(--primary-green-dark);">💼 احتساب رصيد المدير على الإعلانات فقط</div>
         <div style="font-size:0.82rem; color:var(--muted-text);">
-          إجمالي مبالغ الإعلانات التجارية: <strong id="adsTotalText">0</strong> — يمكنك تعديل النسبة يدوياً في أي وقت (مثلاً 25% أو 30%).
+          إجمالي مبالغ الإعلانات التجارية: <strong id="adsTotalText">0</strong> — يمكنك تعديل النسبة يدوياً في أي وقت.
         </div>
       </div>
       <div class="commission-rate-control">
@@ -684,7 +676,7 @@
       <button class="tab-btn active" data-tab="appointmentsTab">📅 المواعيد</button>
       <button class="tab-btn" data-tab="addApptTab">➕ إضافة موعد جديد</button>
       <button id="expensesTabBtn" class="tab-btn hidden" data-tab="expensesTab">💸 المصاريف</button>
-      <button id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab">🛡️ إدارة صلاحيات الأسعار</button>
+      <button id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab">🛡️ إدارة صلاحيات الموظفين</button>
     </nav>
 
     <!-- تبويب المواعيد -->
@@ -863,22 +855,25 @@
       </div>
     </section>
 
-    <!-- تبويب إدارة صلاحيات الأسعار (للمدير فقط) -->
+    <!-- تبويب إدارة صلاحيات الموظفين (للمدير فقط) -->
     <section id="adminTab" class="card hidden">
       <div class="card-title">
-        <span>إدارة صلاحيات مشاهدة الأسعار للموظفين</span>
+        <span>إدارة أدوار وصلاحيات الموظفين</span>
       </div>
       <p style="font-size:0.88rem; color:var(--muted-text); margin-bottom:14px;">
-        أنت كمدير ترى الأسعار دائماً. هنا يمكنك منح أو سحب صلاحية رؤية وتعديل الأسعار لأي موظف سجل دخوله للتطبيق مرة واحدة على الأقل.
+        اختر الدور المناسب لكل موظف بعد تسجيل دخوله لأول مرة:
+        <br>• <strong>صلاحيات كاملة (بدون نسبة المدير):</strong> يرى ويضيف ويعدّل المواعيد والأسعار والمصاريف دون رؤية نسبة المدير.
+        <br>• <strong>صلاحية رؤية الأسعار:</strong> يرى الأسعار والمصاريف دون رؤية نسبة المدير.
+        <br>• <strong>إضافة موعد وتحديد (تم التصوير / تم التسليم):</strong> يضيف مواعيد ويحدد فقط حالة التصوير أو التسليم للمونتاج.
       </p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>اسم الموظف</th>
-              <th>البريد الإلكتروني</th>
-              <th>حالة رؤية الأسعار</th>
-              <th>إجراء</th>
+              <th>اسم المستخدم</th>
+              <th>الحساب الداخلي</th>
+              <th>الدور الحالي</th>
+              <th>تعيين الدور</th>
             </tr>
           </thead>
           <tbody id="staffPermissionsBody"></tbody>
@@ -921,14 +916,28 @@
     };
 
     const ADMIN_EMAIL = "odai.alaa99@gmail.com".toLowerCase();
+    const STAFF_DOMAIN = "khawater.local";
     const TELEGRAM_BOT_TOKEN = "9252378731:AAEL2qVmirK3C7PnGDq6h2Usk8jEEAuGc_0";
     const TELEGRAM_CHAT_ID = "8046947231";
 
-    const STATUS_OPTIONS = [
+    const ROLE_LABELS = {
+      owner: "مدير النظام (صلاحيات كاملة + نسبة المدير)",
+      full_no_rate: "صلاحيات كاملة (بدون نسبة المدير)",
+      prices_viewer: "صلاحية رؤية الأسعار",
+      shoot_delivery_only: "إضافة موعد وتحديد (تم التصوير / تم التسليم)"
+    };
+
+    const ALL_STATUS_OPTIONS = [
       "قيد الانتظار",
       "تم التصوير",
       "تم التسليم للمونتاج",
       "تم النشر"
+    ];
+
+    const SHOOT_DELIVERY_STATUSES = [
+      "قيد الانتظار",
+      "تم التصوير",
+      "تم التسليم للمونتاج"
     ];
 
     const app = initializeApp(firebaseConfig);
@@ -936,8 +945,11 @@
     const db = getFirestore(app);
 
     let currentUser = null;
-    let isAdmin = false;
+    let isOwner = false;
+    let userRole = "shoot_delivery_only";
     let canSeePrices = false;
+    let canSeeExpenses = false;
+    let canManageAllAppts = false;
     let allAppointments = [];
     let allExpenses = [];
     let staffUsers = [];
@@ -950,6 +962,51 @@
     let reminderInterval = null;
 
     const el = (id) => document.getElementById(id);
+
+    function usernameToAuthEmail(rawInput) {
+      const cleaned = String(rawInput || "").trim().toLowerCase();
+      if (!cleaned) return "";
+      if (cleaned.includes("@")) return cleaned;
+      return `${cleaned}@${STAFF_DOMAIN}`;
+    }
+
+    function computeRoleCapabilities(emailLower, roleFromDb, legacyCanSeePrices) {
+      if (emailLower === ADMIN_EMAIL) {
+        return {
+          isOwner: true,
+          role: "owner",
+          canSeePrices: true,
+          canSeeExpenses: true,
+          canManageAllAppts: true
+        };
+      }
+      const normalizedRole = roleFromDb || (legacyCanSeePrices ? "prices_viewer" : "shoot_delivery_only");
+      if (normalizedRole === "full_no_rate") {
+        return {
+          isOwner: false,
+          role: "full_no_rate",
+          canSeePrices: true,
+          canSeeExpenses: true,
+          canManageAllAppts: true
+        };
+      }
+      if (normalizedRole === "prices_viewer") {
+        return {
+          isOwner: false,
+          role: "prices_viewer",
+          canSeePrices: true,
+          canSeeExpenses: true,
+          canManageAllAppts: false
+        };
+      }
+      return {
+        isOwner: false,
+        role: "shoot_delivery_only",
+        canSeePrices: false,
+        canSeeExpenses: false,
+        canManageAllAppts: false
+      };
+    }
 
     function showToast(msg) {
       const t = el("toast");
@@ -1042,12 +1099,17 @@
     el("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       el("loginError").textContent = "";
-      const email = el("loginEmail").value.trim();
+      const rawUser = el("loginUsername").value.trim();
+      const authEmail = usernameToAuthEmail(rawUser);
       const pass = el("loginPassword").value;
+      if (!authEmail) {
+        el("loginError").textContent = "يرجى إدخال اسم المستخدم.";
+        return;
+      }
       try {
-        await signInWithEmailAndPassword(auth, email, pass);
+        await signInWithEmailAndPassword(auth, authEmail, pass);
       } catch (err) {
-        el("loginError").textContent = "تعذر تسجيل الدخول. تأكد من البريد الإلكتروني وكلمة المرور.";
+        el("loginError").textContent = "تعذر تسجيل الدخول. تأكد من اسم المستخدم وكلمة المرور.";
       }
     });
 
@@ -1061,8 +1123,10 @@
         if (!user) {
           cleanupListeners();
           currentUser = null;
-          isAdmin = false;
+          isOwner = false;
           canSeePrices = false;
+          canSeeExpenses = false;
+          canManageAllAppts = false;
           el("appScreen").classList.add("hidden");
           el("loginScreen").classList.remove("hidden");
           return;
@@ -1070,13 +1134,18 @@
 
         currentUser = user;
         const emailLower = (user.email || "").toLowerCase();
-        isAdmin = emailLower === ADMIN_EMAIL;
-        canSeePrices = isAdmin ? true : false;
+        const displayUsername = emailLower.split("@")[0];
+        const initCaps = computeRoleCapabilities(emailLower, null, false);
+        isOwner = initCaps.isOwner;
+        userRole = initCaps.role;
+        canSeePrices = initCaps.canSeePrices;
+        canSeeExpenses = initCaps.canSeeExpenses;
+        canManageAllAppts = initCaps.canManageAllAppts;
 
         el("loginScreen").classList.add("hidden");
         el("appScreen").classList.remove("hidden");
-        el("currentUserName").textContent = emailLower.split("@")[0];
-        el("currentUserEmail").textContent = user.email || "";
+        el("currentUserName").textContent = displayUsername;
+        el("currentUserEmail").textContent = `@${displayUsername}`;
         applyPermissionsUI();
 
         try {
@@ -1087,15 +1156,20 @@
             await setDoc(userRef, {
               uid: user.uid,
               email: user.email,
-              name: emailLower.split("@")[0],
-              role: isAdmin ? "admin" : "staff",
-              canSeePrices: isAdmin ? true : false,
+              name: displayUsername,
+              role: isOwner ? "owner" : "shoot_delivery_only",
+              canSeePrices: isOwner ? true : false,
               updatedAt: new Date().toISOString()
             });
           } else {
             const data = snap.data();
             if (data.name) el("currentUserName").textContent = data.name;
-            canSeePrices = isAdmin ? true : Boolean(data.canSeePrices);
+            const caps = computeRoleCapabilities(emailLower, data.role, data.canSeePrices);
+            isOwner = caps.isOwner;
+            userRole = caps.role;
+            canSeePrices = caps.canSeePrices;
+            canSeeExpenses = caps.canSeeExpenses;
+            canManageAllAppts = caps.canManageAllAppts;
             applyPermissionsUI();
           }
 
@@ -1106,7 +1180,12 @@
               if (docSnap.exists()) {
                 const d = docSnap.data();
                 if (d.name) el("currentUserName").textContent = d.name;
-                canSeePrices = isAdmin ? true : Boolean(d.canSeePrices);
+                const caps = computeRoleCapabilities(emailLower, d.role, d.canSeePrices);
+                isOwner = caps.isOwner;
+                userRole = caps.role;
+                canSeePrices = caps.canSeePrices;
+                canSeeExpenses = caps.canSeeExpenses;
+                canManageAllAppts = caps.canManageAllAppts;
                 applyPermissionsUI();
                 renderAppointments();
                 renderStats();
@@ -1122,7 +1201,7 @@
         startAppointmentsListener();
         startExpensesListener();
 
-        if (isAdmin) {
+        if (isOwner) {
           startStaffListener();
         }
 
@@ -1161,7 +1240,7 @@
     }
 
     el("saveRateBtn").addEventListener("click", async () => {
-      if (!isAdmin) return;
+      if (!isOwner) return;
       const val = Number(el("managerRateInput").value);
       if (isNaN(val) || val < 0 || val > 100) {
         showToast("أدخل نسبة صحيحة بين 0 و 100");
@@ -1179,26 +1258,33 @@
     });
 
     function applyPermissionsUI() {
-      el("roleBadge").textContent = isAdmin ? "مدير النظام" : "موظف";
-      el("roleBadge").className = "badge " + (isAdmin ? "badge-admin" : "badge-staff");
+      el("roleBadge").textContent = ROLE_LABELS[userRole] || "موظف";
+      el("roleBadge").className = "badge " + (isOwner || userRole === "full_no_rate" ? "badge-admin" : "badge-staff");
 
       if (canSeePrices) {
         el("pricePermBadge").textContent = "💰 صلاحية رؤية الأسعار: مفعّلة";
         el("pricePermBadge").className = "badge badge-price-yes";
         el("priceFieldsSection").classList.remove("hidden");
         el("shootingTotalCard").classList.remove("hidden");
-        el("expensesTabBtn").classList.remove("hidden");
-        el("expensesStatCard").classList.remove("hidden");
       } else {
         el("pricePermBadge").textContent = "🔒 الأسعار مخفية";
         el("pricePermBadge").className = "badge badge-price-no";
         el("priceFieldsSection").classList.add("hidden");
         el("shootingTotalCard").classList.add("hidden");
-        el("expensesTabBtn").classList.add("hidden");
-        el("expensesStatCard").classList.add("hidden");
       }
 
-      if (isAdmin) {
+      if (canSeeExpenses) {
+        el("expensesTabBtn").classList.remove("hidden");
+        el("expensesStatCard").classList.remove("hidden");
+      } else {
+        el("expensesTabBtn").classList.add("hidden");
+        el("expensesStatCard").classList.add("hidden");
+        if (!el("expensesTab").classList.contains("hidden")) {
+          document.querySelector('.tab-btn[data-tab="appointmentsTab"]').click();
+        }
+      }
+
+      if (isOwner) {
         el("adminTabBtn").classList.remove("hidden");
         el("adminBalanceCard").classList.remove("hidden");
         el("managerRateBar").classList.remove("hidden");
@@ -1206,6 +1292,23 @@
         el("adminTabBtn").classList.add("hidden");
         el("adminBalanceCard").classList.add("hidden");
         el("managerRateBar").classList.add("hidden");
+        if (!el("adminTab").classList.contains("hidden")) {
+          document.querySelector('.tab-btn[data-tab="appointmentsTab"]').click();
+        }
+      }
+
+      const statusSelect = el("apptStatus");
+      const currentVal = statusSelect.value;
+      if (userRole === "shoot_delivery_only") {
+        statusSelect.innerHTML = SHOOT_DELIVERY_STATUSES.map(
+          (st) => `<option value="${st}">${st}</option>`
+        ).join("");
+        statusSelect.value = SHOOT_DELIVERY_STATUSES.includes(currentVal) ? currentVal : "قيد الانتظار";
+      } else {
+        statusSelect.innerHTML = ALL_STATUS_OPTIONS.map(
+          (st) => `<option value="${st}">${st}</option>`
+        ).join("");
+        statusSelect.value = ALL_STATUS_OPTIONS.includes(currentVal) ? currentVal : "قيد الانتظار";
       }
     }
 
@@ -1279,36 +1382,43 @@
       tbody.innerHTML = "";
 
       staffUsers.forEach((u) => {
-        const userIsAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL;
-        const allowed = userIsAdmin ? true : Boolean(u.canSeePrices);
+        const userIsOwner = (u.email || "").toLowerCase() === ADMIN_EMAIL;
+        const caps = computeRoleCapabilities((u.email || "").toLowerCase(), u.role, u.canSeePrices);
+        const uname = u.name || (u.email || "").split("@")[0] || "-";
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${escapeHtml(u.name || "-")}</strong> ${userIsAdmin ? '<span class="badge badge-admin">مدير</span>' : ""}</td>
+          <td><strong>${escapeHtml(uname)}</strong> ${userIsOwner ? '<span class="badge badge-admin">مدير</span>' : ""}</td>
           <td>${escapeHtml(u.email || "-")}</td>
-          <td>${allowed ? '<span class="badge badge-price-yes">مسموح له رؤية الأسعار</span>' : '<span class="badge badge-price-no">مخفية عنه</span>'}</td>
+          <td><span class="badge ${caps.canSeePrices ? "badge-price-yes" : "badge-staff"}">${escapeHtml(ROLE_LABELS[caps.role] || caps.role)}</span></td>
           <td>
             ${
-              userIsAdmin
-                ? '<span style="color:var(--muted-text); font-size:0.8rem;">دائمة للمدير</span>'
-                : `<button class="btn btn-sm ${allowed ? "btn-danger" : "btn-primary"}" data-uid="${escapeHtml(u.id)}" data-next="${!allowed}">
-                    ${allowed ? "سحب الصلاحية" : "منح صلاحية الأسعار"}
-                   </button>`
+              userIsOwner
+                ? '<span style="color:var(--muted-text); font-size:0.8rem;">حساب المدير</span>'
+                : `
+                  <select class="role-select" data-uid="${escapeHtml(u.id)}" style="width:auto; padding:5px 8px; font-size:0.82rem;">
+                    <option value="full_no_rate" ${caps.role === "full_no_rate" ? "selected" : ""}>صلاحيات كاملة (بدون نسبة المدير)</option>
+                    <option value="prices_viewer" ${caps.role === "prices_viewer" ? "selected" : ""}>صلاحية رؤية الأسعار</option>
+                    <option value="shoot_delivery_only" ${caps.role === "shoot_delivery_only" ? "selected" : ""}>إضافة موعد وتحديد (تم التصوير / تم التسليم)</option>
+                  </select>
+                `
             }
           </td>
         `;
         tbody.appendChild(tr);
       });
 
-      tbody.querySelectorAll("button[data-uid]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const uid = btn.dataset.uid;
-          const nextVal = btn.dataset.next === "true";
+      tbody.querySelectorAll("select.role-select").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          const uid = sel.dataset.uid;
+          const nextRole = sel.value;
+          const nextCanSeePrices = nextRole === "full_no_rate" || nextRole === "prices_viewer";
           await updateDoc(doc(db, "staff_profiles", uid), {
-            canSeePrices: nextVal,
+            role: nextRole,
+            canSeePrices: nextCanSeePrices,
             updatedAt: new Date().toISOString()
           });
-          showToast(nextVal ? "تم منح صلاحية رؤية الأسعار" : "تم سحب صلاحية رؤية الأسعار");
+          showToast("تم تحديث دور الموظف بنجاح");
         });
       });
     }
@@ -1319,7 +1429,11 @@
 
       const editId = el("editApptId").value;
       const type = el("apptType").value;
-      const status = el("apptStatus").value;
+      let status = el("apptStatus").value;
+      if (userRole === "shoot_delivery_only" && !SHOOT_DELIVERY_STATUSES.includes(status)) {
+        status = "قيد الانتظار";
+      }
+
       const title = el("apptTitle").value.trim();
       const date = el("apptDate").value;
       const timeFrom = el("apptTimeFrom").value;
@@ -1380,7 +1494,7 @@
 
           const tgMsg =
             `📅 <b>موعد جديد — خواطر الزبداني</b>\n` +
-            `👤 <b>بواسطة:</b> ${escapeHtml(creatorName)} (${escapeHtml(currentUser.email || "")})\n` +
+            `👤 <b>بواسطة:</b> ${escapeHtml(creatorName)}\n` +
             `🎬 <b>النوع:</b> ${escapeHtml(type)}\n` +
             `📊 <b>الحالة:</b> ${escapeHtml(status)}\n` +
             `📌 <b>الموعد:</b> ${escapeHtml(title)}\n` +
@@ -1417,7 +1531,7 @@
 
     el("expenseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser || !canSeePrices) return;
+      if (!currentUser || !canSeeExpenses) return;
 
       const title = el("expenseTitle").value.trim();
       const amount = Number(el("expenseAmount").value || 0);
@@ -1507,10 +1621,12 @@
 
       if (canSeePrices) {
         el("statShootingTotal").textContent = formatNum(shootingSum);
+      }
+      if (canSeeExpenses) {
         el("statExpensesTotal").textContent = formatNum(expensesSum);
       }
 
-      if (isAdmin) {
+      if (isOwner) {
         el("rateLabelSpan").textContent = managerAdRate;
         el("adsTotalText").textContent = formatNum(adsSum);
         el("statManagerBalance").textContent = formatNum(managerCommission);
@@ -1561,11 +1677,16 @@
              </div>`
           : "";
 
-        const canEditOrDelete = isAdmin || (currentUser && a.createdByUid === currentUser.uid);
+        const canFullEdit = isOwner || canManageAllAppts;
+        const canQuickStatus = isOwner || canManageAllAppts || userRole === "shoot_delivery_only" || (currentUser && a.createdByUid === currentUser.uid);
 
-        const statusSelectHtml = canEditOrDelete
+        const availableStatuses = userRole === "shoot_delivery_only"
+          ? SHOOT_DELIVERY_STATUSES.filter((s) => s !== "قيد الانتظار" || currentStatus === "قيد الانتظار")
+          : ALL_STATUS_OPTIONS;
+
+        const statusSelectHtml = canQuickStatus
           ? `<select class="quick-status-select" data-id="${escapeHtml(a.id)}">
-               ${STATUS_OPTIONS.map((st) => `<option value="${st}" ${st === currentStatus ? "selected" : ""}>${st}</option>`).join("")}
+               ${availableStatuses.map((st) => `<option value="${st}" ${st === currentStatus ? "selected" : ""}>${st}</option>`).join("")}
              </select>`
           : "";
 
@@ -1589,11 +1710,11 @@
           </div>
           ${priceHtml}
           <div class="appt-footer">
-            <div>أضافه: <strong>${escapeHtml(a.createdByName || a.createdByEmail || "-")}</strong></div>
+            <div>أضافه: <strong>${escapeHtml(a.createdByName || (a.createdByEmail || "").split("@")[0] || "-")}</strong></div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               ${statusSelectHtml}
-              ${canEditOrDelete ? `<button class="btn btn-outline btn-sm edit-btn" data-id="${escapeHtml(a.id)}">تعديل</button>` : ""}
-              ${isAdmin ? `<button class="btn btn-danger btn-sm del-btn" data-id="${escapeHtml(a.id)}">حذف</button>` : ""}
+              ${canFullEdit ? `<button class="btn btn-outline btn-sm edit-btn" data-id="${escapeHtml(a.id)}">تعديل</button>` : ""}
+              ${canFullEdit ? `<button class="btn btn-danger btn-sm del-btn" data-id="${escapeHtml(a.id)}">حذف</button>` : ""}
             </div>
           </div>
         `;
