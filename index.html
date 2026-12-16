@@ -940,6 +940,12 @@
       "تم التسليم للمونتاج"
     ];
 
+    const NOTIFY_STATUSES = [
+      "تم التصوير",
+      "تم التسليم للمونتاج",
+      "تم النشر"
+    ];
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -1048,6 +1054,21 @@
       } catch (err) {
         console.warn("Telegram notification error:", err);
       }
+    }
+
+    async function notifyStatusChangeTelegram(apptData, prevStatus, nextStatus) {
+      if (!NOTIFY_STATUSES.includes(nextStatus) || prevStatus === nextStatus) return;
+      const actorName = currentUser ? (currentUser.email || "").split("@")[0] : "مستخدم";
+      const statusMsg =
+        `🔄 <b>تحديث حالة موعد — خواطر الزبداني</b>\n` +
+        `📌 <b>الموعد:</b> ${escapeHtml(apptData?.title || "-")}\n` +
+        `🏢 <b>العميل:</b> ${escapeHtml(apptData?.client || "-")}\n` +
+        `🗓 <b>اليوم:</b> ${escapeHtml(apptData?.date || "-")} | ⏰ <b>الساعة:</b> ${escapeHtml(apptData?.timeFrom || "-")}\n` +
+        `📍 <b>الموقع:</b> ${escapeHtml(apptData?.location || "-")}\n` +
+        `📊 <b>الحالة الجديدة:</b> <b>${escapeHtml(nextStatus)}</b> (السابقة: ${escapeHtml(prevStatus)})\n` +
+        `👤 <b>تم التحديث بواسطة:</b> ${escapeHtml(actorName)}`;
+
+      await sendTelegramNotification(statusMsg);
     }
 
     function checkOneHourReminders() {
@@ -1471,7 +1492,10 @@
 
       try {
         if (editId) {
+          const oldAppt = allAppointments.find((x) => x.id === editId);
+          const prevStatus = oldAppt ? (oldAppt.status || "قيد الانتظار") : "قيد الانتظار";
           await updateDoc(doc(db, "appointments", editId), payload);
+          await notifyStatusChangeTelegram({ ...oldAppt, ...payload }, prevStatus, status);
           showToast("تم تحديث الموعد بنجاح");
           resetForm();
           document.querySelector('.tab-btn[data-tab="appointmentsTab"]').click();
@@ -1723,11 +1747,20 @@
 
       list.querySelectorAll(".quick-status-select").forEach((sel) => {
         sel.addEventListener("change", async () => {
-          await updateDoc(doc(db, "appointments", sel.dataset.id), {
-            status: sel.value,
+          const apptId = sel.dataset.id;
+          const nextStatus = sel.value;
+          const apptItem = allAppointments.find((x) => x.id === apptId);
+          const prevStatus = apptItem ? (apptItem.status || "قيد الانتظار") : "قيد الانتظار";
+
+          if (nextStatus === prevStatus) return;
+
+          await updateDoc(doc(db, "appointments", apptId), {
+            status: nextStatus,
             updatedAt: new Date().toISOString()
           });
-          showToast(`تم تحديث الحالة إلى: ${sel.value}`);
+
+          await notifyStatusChangeTelegram(apptItem, prevStatus, nextStatus);
+          showToast(`تم تحديث الحالة إلى: ${nextStatus}`);
         });
       });
 
