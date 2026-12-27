@@ -918,7 +918,10 @@
     const ADMIN_EMAIL = "odai.alaa99@gmail.com".toLowerCase();
     const STAFF_DOMAIN = "khawater.local";
     const TELEGRAM_BOT_TOKEN = "9252378731:AAEL2qVmirK3C7PnGDq6h2Usk8jEEAuGc_0";
-    const TELEGRAM_CHAT_ID = "8046947231";
+    // أضف معرفات الموظفين هنا (مثل "7078721599") بعد أن يضغطوا Start على البوت
+    const TELEGRAM_CHAT_IDS = [
+      "8046947231"
+    ];
 
     const ROLE_LABELS = {
       owner: "مدير النظام (صلاحيات كاملة + نسبة المدير)",
@@ -1040,20 +1043,29 @@
     }
 
     async function sendTelegramNotification(text) {
-      if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-      try {
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: TELEGRAM_CHAT_ID,
-            text,
-            parse_mode: "HTML"
-          })
-        });
-      } catch (err) {
-        console.warn("Telegram notification error:", err);
-      }
+      if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_IDS.length) return;
+      const targets = [...new Set(TELEGRAM_CHAT_IDS.map((id) => String(id || "").trim()).filter(Boolean))];
+      await Promise.all(
+        targets.map(async (chatId) => {
+          try {
+            const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: chatId,
+                text,
+                parse_mode: "HTML"
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              console.warn("Telegram API response for", chatId, ":", data);
+            }
+          } catch (err) {
+            console.warn("Telegram notification error for", chatId, ":", err);
+          }
+        })
+      );
     }
 
     async function notifyStatusChangeTelegram(apptData, prevStatus, nextStatus) {
