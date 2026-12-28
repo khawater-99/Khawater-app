@@ -912,8 +912,8 @@
     const TELEGRAM_CHAT_IDS = [
       "8046947231", // حساب المدير
       "7078721599", // Abd Alraheem Diab (@Raheemdiab)
-      "8328994922", // abo nedal (@Mr33SY)[span_3](start_span)[span_3](end_span)[span_4](start_span)[span_4](end_span)
-      "9149121442"  // Khwater Alzabadani[span_5](start_span)[span_5](end_span)
+      "8328994922", // abo nedal (@Mr33SY)[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)
+      "9149121442"  // Khwater Alzabadani[span_4](start_span)[span_4](end_span)
     ];
 
     const ROLE_LABELS = {
@@ -1079,6 +1079,62 @@
         `👤 <b>تم التحديث بواسطة:</b> ${escapeHtml(actorName)}`;
 
       await sendTelegramNotification(statusMsg);
+    }
+
+    async function notifyAppointmentEditTelegram(oldAppt, nextAppt) {
+      const actorName = currentUser ? (currentUser.email || "").split("@")[0] : "مستخدم";
+      const changes = [];
+
+      const fieldsToCompare = [
+        { key: "status", label: "الحالة" },
+        { key: "title", label: "العنوان" },
+        { key: "date", label: "التاريخ" },
+        { key: "timeFrom", label: "من الساعة" },
+        { key: "timeTo", label: "إلى الساعة" },
+        { key: "client", label: "العميل" },
+        { key: "location", label: "الموقع" },
+        { key: "phone", label: "الهاتف" },
+        { key: "droneOption", label: "الدرون" },
+        { key: "adFaceOption", label: "الوجه الإعلاني" },
+        { key: "notes", label: "الملاحظات" }
+      ];
+
+      fieldsToCompare.forEach(({ key, label }) => {
+        const beforeVal = String(oldAppt?.[key] ?? "").trim();
+        const afterVal = String(nextAppt?.[key] ?? "").trim();
+        if (beforeVal !== afterVal) {
+          changes.push(`• <b>${label}:</b> ${escapeHtml(beforeVal || "-")} ← <b>${escapeHtml(afterVal || "-")}</b>`);
+        }
+      });
+
+      if (canSeePrices) {
+        const oldPrice = `${Number(oldAppt?.totalPrice || 0)} ${oldAppt?.currency || "$"}`;
+        const newPrice = `${Number(nextAppt?.totalPrice || 0)} ${nextAppt?.currency || "$"}`;
+        if (oldPrice !== newPrice) {
+          changes.push(`• <b>السعر الإجمالي:</b> ${escapeHtml(oldPrice)} ← <b>${escapeHtml(newPrice)}</b>`);
+        }
+        const oldPaid = `${Number(oldAppt?.paidAmount || 0)} ${oldAppt?.currency || "$"}`;
+        const newPaid = `${Number(nextAppt?.paidAmount || 0)} ${nextAppt?.currency || "$"}`;
+        if (oldPaid !== newPaid) {
+          changes.push(`• <b>المدفوع:</b> ${escapeHtml(oldPaid)} ← <b>${escapeHtml(newPaid)}</b>`);
+        }
+      }
+
+      const changesBlock = changes.length
+        ? `\n📝 <b>التعديلات:</b>\n${changes.join("\n")}`
+        : `\n📝 <b>ملاحظة:</b> تم حفظ تحديث على بيانات الإعلان`;
+
+      const editMsg =
+        `✏️ <b>تعديل إعلان — خواطر الزبداني الإعلانية</b>\n` +
+        `📌 <b>الإعلان:</b> ${escapeHtml(nextAppt?.title || "-")}\n` +
+        `🏢 <b>العميل:</b> ${escapeHtml(nextAppt?.client || "-")}\n` +
+        `🗓 <b>اليوم:</b> ${escapeHtml(nextAppt?.date || "-")} | ⏰ <b>الساعة:</b> ${escapeHtml(nextAppt?.timeFrom || "-")}\n` +
+        `📍 <b>الموقع:</b> ${escapeHtml(nextAppt?.location || "-")}\n` +
+        `🚁 <b>الدرون:</b> ${escapeHtml(nextAppt?.droneOption || "من غير درون")} | 🎭 <b>الوجه الإعلاني:</b> ${escapeHtml(nextAppt?.adFaceOption || "من غير وجه إعلاني")}` +
+        changesBlock +
+        `\n👤 <b>تم التعديل بواسطة:</b> ${escapeHtml(actorName)}`;
+
+      await sendTelegramNotification(editMsg);
     }
 
     function checkOneHourReminders() {
@@ -1506,11 +1562,11 @@
 
       try {
         if (editId) {
-          const oldAppt = allAppointments.find((x) => x.id === editId);
-          const prevStatus = oldAppt ? (oldAppt.status || "قيد الانتظار") : "قيد الانتظار";
+          const oldAppt = allAppointments.find((x) => x.id === editId) || {};
+          const mergedAppt = { ...oldAppt, ...payload };
           await updateDoc(doc(db, "appointments", editId), payload);
-          await notifyStatusChangeTelegram({ ...oldAppt, ...payload }, prevStatus, status);
-          showToast("تم تحديث الإعلان بنجاح");
+          await notifyAppointmentEditTelegram(oldAppt, mergedAppt);
+          showToast("تم تحديث الإعلان وإرسال إشعار تيليجرام");
           resetForm();
           document.querySelector('.tab-btn[data-tab="appointmentsTab"]').click();
         } else {
