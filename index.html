@@ -639,7 +639,7 @@
         <div id="statShootingTotal" class="stat-value green">0</div>
       </div>
       <div id="adminBalanceCard" class="stat-card hidden">
-        <div class="stat-label">رصيدي كمدير (<span id="rateLabelSpan">25</span>% من الإعلانات)</div>
+        <div class="stat-label">رصيدي كمدير (<span id="rateLabelSpan">25</span>% على الوجه الإعلاني فقط)</div>
         <div id="statManagerBalance" class="stat-value green">0</div>
       </div>
       <div id="expensesStatCard" class="stat-card hidden">
@@ -651,9 +651,9 @@
     <!-- شريط رصيد المدير ونسبة الإعلانات القابلة للتعديل -->
     <section id="managerRateBar" class="commission-box hidden">
       <div>
-        <div style="font-weight:800; color:var(--primary-green-dark);">احتساب رصيد المدير على الإعلانات</div>
+        <div style="font-weight:800; color:var(--primary-green-dark);">احتساب رصيد المدير على الإعلانات (وجه إعلاني فقط)</div>
         <div style="font-size:0.82rem; color:var(--muted-text);">
-          إجمالي مبالغ الإعلانات: <strong id="adsTotalText">0</strong> — يمكنك تعديل النسبة يدوياً في أي وقت.
+          إجمالي الإعلانات: <strong id="adsTotalText">0</strong> — إجمالي الوجه الإعلاني: <strong id="adsWithFaceTotalText">0</strong> (بدون وجه إعلاني = 0%)
         </div>
       </div>
       <div class="commission-rate-control">
@@ -911,7 +911,7 @@
     const TELEGRAM_BOT_TOKEN = "9252378731:AAEL2qVmirK3C7PnGDq6h2Usk8jEEAuGc_0";
     const TELEGRAM_CHAT_IDS = [
       "8046947231", // حساب المدير
-      "7078721599"  // Abd Alraheem Diab (@Raheemdiab)[span_1](start_span)[span_1](end_span)
+      "7078721599"  // Abd Alraheem Diab (@Raheemdiab)[span_0](start_span)[span_0](end_span)
     ];
 
     const ROLE_LABELS = {
@@ -1276,7 +1276,7 @@
           adCommissionRate: val,
           updatedAt: new Date().toISOString()
         }, { merge: true });
-        showToast(`تم حفظ نسبة المدير (${val}%) على الإعلانات`);
+        showToast(`تم حفظ نسبة المدير (${val}%) على الإعلانات ذات الوجه الإعلاني`);
       } catch (e) {
         showToast("تعذر حفظ النسبة، تحقق من صلاحيات Firestore");
       }
@@ -1637,8 +1637,13 @@
       el("statTodayAppts").textContent = allAppointments.filter((a) => a.date === todayStr).length;
 
       let adsSum = 0;
+      let adsWithFaceSum = 0;
       allAppointments.forEach((a) => {
-        adsSum += Number(a.totalPrice || 0);
+        const price = Number(a.totalPrice || 0);
+        adsSum += price;
+        if (a.adFaceOption === "مع وجه إعلاني") {
+          adsWithFaceSum += price;
+        }
       });
 
       let expensesSum = 0;
@@ -1646,7 +1651,7 @@
         expensesSum += Number(exp.amount || 0);
       });
 
-      const managerCommission = (adsSum * Number(managerAdRate || 0)) / 100;
+      const managerCommission = (adsWithFaceSum * Number(managerAdRate || 0)) / 100;
 
       if (canSeePrices) {
         el("statShootingTotal").textContent = formatNum(adsSum);
@@ -1658,6 +1663,7 @@
       if (isOwner) {
         el("rateLabelSpan").textContent = managerAdRate;
         el("adsTotalText").textContent = formatNum(adsSum);
+        el("adsWithFaceTotalText").textContent = formatNum(adsWithFaceSum);
         el("statManagerBalance").textContent = formatNum(managerCommission);
       }
     }
@@ -1695,11 +1701,16 @@
         const rem = total - paid;
         const cur = escapeHtml(a.currency || "$");
 
+        const managerShareText = adFaceText === "مع وجه إعلاني"
+          ? `<span>👔 نسبة المدير (${managerAdRate}%): ${formatNum((total * Number(managerAdRate || 0)) / 100)} ${cur}</span>`
+          : `<span>👔 نسبة المدير: 0%</span>`;
+
         const priceHtml = canSeePrices
           ? `<div class="appt-price-box">
                <span>💰 السعر الإجمالي: ${total} ${cur}</span>
                <span>✅ المدفوع: ${paid} ${cur}</span>
                <span>⏳ المتبقي: ${rem} ${cur}</span>
+               ${isOwner ? managerShareText : ""}
              </div>`
           : "";
 
