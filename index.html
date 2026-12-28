@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>خواطر الزبداني — نظام إدارة الإعلانات</title>
+  <title>خواطر الزبداني الإعلانية — نظام إدارة الإعلانات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -565,7 +565,7 @@
         <text x="102" y="96" font-size="16" fill="#df3b34" text-anchor="middle">★</text>
         <text x="88" y="116" font-size="15" fill="#df3b34" text-anchor="middle">★</text>
         <text x="114" y="116" font-size="15" fill="#df3b34" text-anchor="middle">★</text>
-        <text x="100" y="188" font-size="18" font-weight="bold" fill="#23272a" text-anchor="middle">خواطر الزبداني</text>
+        <text x="100" y="188" font-size="18" font-weight="bold" fill="#23272a" text-anchor="middle">خواطر الزبداني الإعلانية</text>
       </svg>
     `);
 
@@ -581,9 +581,9 @@
   <div id="loginScreen" class="login-wrapper">
     <div class="login-card">
       <div class="brand-logo-circle">
-        <img id="loginLogo" src="logo.png" alt="خواطر الزبداني" onerror="this.src=DEFAULT_LOGO_SVG" />
+        <img id="loginLogo" src="logo.png" alt="خواطر الزبداني الإعلانية" onerror="this.src=DEFAULT_LOGO_SVG" />
       </div>
-      <div class="brand-title">خواطر <span>الزبداني</span></div>
+      <div class="brand-title">خواطر الزبداني <span>الإعلانية</span></div>
       <div class="brand-subtitle">نظام إدارة مواعيد الإعلانات التجارية</div>
 
       <form id="loginForm">
@@ -606,9 +606,9 @@
   <div id="appScreen" class="container hidden">
     <header class="top-header">
       <div class="header-brand">
-        <img id="headerLogo" src="logo.png" alt="خواطر الزبداني" class="header-logo" onerror="this.src=DEFAULT_LOGO_SVG" />
+        <img id="headerLogo" src="logo.png" alt="خواطر الزبداني الإعلانية" class="header-logo" onerror="this.src=DEFAULT_LOGO_SVG" />
         <div>
-          <div style="font-weight:800; font-size:1.1rem;">خواطر <span style="color:var(--primary-green)">الزبداني</span></div>
+          <div style="font-weight:800; font-size:1.1rem;">خواطر الزبداني <span style="color:var(--primary-green)">الإعلانية</span></div>
           <div style="font-size:0.8rem; color:var(--muted-text);">جدولة مواعيد الإعلانات والإنتاج</div>
         </div>
       </div>
@@ -653,7 +653,7 @@
       <div>
         <div style="font-weight:800; color:var(--primary-green-dark);">احتساب رصيد المدير على الإعلانات (وجه إعلاني فقط)</div>
         <div style="font-size:0.82rem; color:var(--muted-text);">
-          إجمالي الإعلانات: <strong id="adsTotalText">0</strong> — إجمالي الوجه الإعلاني: <strong id="adsWithFaceTotalText">0</strong> (بدون وجه إعلاني = 0%)
+          إجمالي الإعلانات: <strong id="adsTotalText">0</strong> — إجمالي الوجه الإعلاني: <strong id="adsWithFaceTotalText">0</strong> (من غير وجه إعلاني = 0%)
         </div>
       </div>
       <div class="commission-rate-control">
@@ -911,7 +911,7 @@
     const TELEGRAM_BOT_TOKEN = "9252378731:AAEL2qVmirK3C7PnGDq6h2Usk8jEEAuGc_0";
     const TELEGRAM_CHAT_IDS = [
       "8046947231", // حساب المدير
-      "7078721599"  // Abd Alraheem Diab (@Raheemdiab)[span_0](start_span)[span_0](end_span)
+      "7078721599"  // Abd Alraheem Diab (@Raheemdiab)
     ];
 
     const ROLE_LABELS = {
@@ -962,6 +962,10 @@
     let reminderInterval = null;
 
     const el = (id) => document.getElementById(id);
+
+    function hasAdFaceOption(appt) {
+      return String(appt?.adFaceOption || "").trim() === "مع وجه إعلاني";
+    }
 
     function usernameToAuthEmail(rawInput) {
       const cleaned = String(rawInput || "").trim().toLowerCase();
@@ -1063,7 +1067,7 @@
       if (!NOTIFY_STATUSES.includes(nextStatus) || prevStatus === nextStatus) return;
       const actorName = currentUser ? (currentUser.email || "").split("@")[0] : "مستخدم";
       const statusMsg =
-        `🔄 <b>تحديث حالة إعلان — خواطر الزبداني</b>\n` +
+        `🔄 <b>تحديث حالة إعلان — خواطر الزبداني الإعلانية</b>\n` +
         `📌 <b>الإعلان:</b> ${escapeHtml(apptData?.title || "-")}\n` +
         `🏢 <b>العميل:</b> ${escapeHtml(apptData?.client || "-")}\n` +
         `🗓 <b>اليوم:</b> ${escapeHtml(apptData?.date || "-")} | ⏰ <b>الساعة:</b> ${escapeHtml(apptData?.timeFrom || "-")}\n` +
@@ -1099,7 +1103,7 @@
           } catch (_) {}
 
           const msg =
-            `⏰ <b>تذكير بإعلان بعد ساعة — خواطر الزبداني</b>\n` +
+            `⏰ <b>تذكير بإعلان بعد ساعة — خواطر الزبداني الإعلانية</b>\n` +
             `📢 <b>الإعلان:</b> ${escapeHtml(appt.title || "")}\n` +
             `🗓 <b>اليوم:</b> ${escapeHtml(appt.date)} | ⏰ <b>الساعة:</b> ${escapeHtml(appt.timeFrom)}\n` +
             `🏢 <b>العميل:</b> ${escapeHtml(appt.client || "")}\n` +
@@ -1525,7 +1529,7 @@
             : "";
 
           const tgMsg =
-            `📢 <b>إعلان جديد — خواطر الزبداني</b>\n` +
+            `📢 <b>إعلان جديد — خواطر الزبداني الإعلانية</b>\n` +
             `👤 <b>بواسطة:</b> ${escapeHtml(creatorName)}\n` +
             `📊 <b>الحالة:</b> ${escapeHtml(status)}\n` +
             `📌 <b>الإعلان:</b> ${escapeHtml(title)}\n` +
@@ -1641,7 +1645,7 @@
       allAppointments.forEach((a) => {
         const price = Number(a.totalPrice || 0);
         adsSum += price;
-        if (a.adFaceOption === "مع وجه إعلاني") {
+        if (hasAdFaceOption(a)) {
           adsWithFaceSum += price;
         }
       });
@@ -1694,14 +1698,15 @@
       filtered.forEach((a) => {
         const currentStatus = a.status || "قيد الانتظار";
         const droneText = a.droneOption || "من غير درون";
-        const adFaceText = a.adFaceOption || "من غير وجه إعلاني";
+        const hasFace = hasAdFaceOption(a);
+        const adFaceText = hasFace ? "مع وجه إعلاني" : "من غير وجه إعلاني";
 
         const total = Number(a.totalPrice || 0);
         const paid = Number(a.paidAmount || 0);
         const rem = total - paid;
         const cur = escapeHtml(a.currency || "$");
 
-        const managerShareText = adFaceText === "مع وجه إعلاني"
+        const managerShareText = hasFace
           ? `<span>👔 نسبة المدير (${managerAdRate}%): ${formatNum((total * Number(managerAdRate || 0)) / 100)} ${cur}</span>`
           : `<span>👔 نسبة المدير: 0%</span>`;
 
@@ -1793,7 +1798,7 @@
           el("apptLocation").value = item.location || "";
           el("apptPhone").value = item.phone || "";
           el("apptDrone").value = item.droneOption || "من غير درون";
-          el("apptAdFace").value = item.adFaceOption || "من غير وجه إعلاني";
+          el("apptAdFace").value = hasAdFaceOption(item) ? "مع وجه إعلاني" : "من غير وجه إعلاني";
           el("apptNotes").value = item.notes || "";
           if (canSeePrices) {
             el("apptTotalPrice").value = item.totalPrice ?? "";
