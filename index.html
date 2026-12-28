@@ -417,6 +417,15 @@
       color: var(--primary-green-dark);
     }
 
+    .option-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
     .status-pill {
       font-size: 0.78rem;
       font-weight: 700;
@@ -642,7 +651,7 @@
     <!-- شريط رصيد المدير ونسبة الإعلانات القابلة للتعديل -->
     <section id="managerRateBar" class="commission-box hidden">
       <div>
-        <div style="font-weight:800; color:var(--primary-green-dark);">💼 احتساب رصيد المدير على الإعلانات</div>
+        <div style="font-weight:800; color:var(--primary-green-dark);">احتساب رصيد المدير على الإعلانات</div>
         <div style="font-size:0.82rem; color:var(--muted-text);">
           إجمالي مبالغ الإعلانات: <strong id="adsTotalText">0</strong> — يمكنك تعديل النسبة يدوياً في أي وقت.
         </div>
@@ -656,10 +665,10 @@
 
     <!-- أزرار التنقل -->
     <nav class="tabs-bar">
-      <button class="tab-btn active" data-tab="appointmentsTab">📢 الإعلانات</button>
-      <button class="tab-btn" data-tab="addApptTab">➕ إضافة إعلان جديد</button>
-      <button id="expensesTabBtn" class="tab-btn hidden" data-tab="expensesTab">💸 المصاريف</button>
-      <button id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab">🛡️ إدارة صلاحيات الموظفين</button>
+      <button class="tab-btn active" data-tab="appointmentsTab">الإعلانات</button>
+      <button class="tab-btn" data-tab="addApptTab">إضافة إعلان جديد</button>
+      <button id="expensesTabBtn" class="tab-btn hidden" data-tab="expensesTab">المصاريف</button>
+      <button id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab">إدارة صلاحيات الموظفين</button>
     </nav>
 
     <!-- تبويب الإعلانات -->
@@ -738,6 +747,22 @@
             <label for="apptPhone">رقم التواصل</label>
             <input type="text" id="apptPhone" placeholder="09xxxxxxxx" />
           </div>
+
+          <div class="form-group">
+            <label for="apptDrone">خيار الدرون *</label>
+            <select id="apptDrone" required>
+              <option value="من غير درون">من غير درون</option>
+              <option value="مع درون">مع درون</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="apptAdFace">خيار الوجه الإعلاني *</label>
+            <select id="apptAdFace" required>
+              <option value="من غير وجه إعلاني">من غير وجه إعلاني</option>
+              <option value="مع وجه إعلاني">مع وجه إعلاني</option>
+            </select>
+          </div>
         </div>
 
         <div id="priceFieldsSection" class="form-grid hidden" style="background:var(--warning-bg); padding:12px; border-radius:12px; margin-bottom:10px;">
@@ -761,7 +786,7 @@
 
         <div class="form-group">
           <label for="apptNotes">ملاحظات ومعدات التصوير</label>
-          <textarea id="apptNotes" placeholder="كاميرا، إضاءة، درون، تعليمات خاصة..."></textarea>
+          <textarea id="apptNotes" placeholder="كاميرا، إضاءة، تعليمات خاصة..."></textarea>
         </div>
 
         <button type="submit" id="saveApptBtn" class="btn btn-primary">حفظ الإعلان وإرسال إشعار تيليجرام</button>
@@ -828,8 +853,8 @@
       </div>
       <p style="font-size:0.88rem; color:var(--muted-text); margin-bottom:14px;">
         اختر الدور المناسب لكل موظف بعد تسجيل دخوله لأول مرة:
-        <br>• <strong>صلاحيات كاملة (بدون نسبة المدير):</strong> يرى ويضيف ويعدّل الإعلانات والأسعار والمصاريف دون رؤية نسبة المدير.
-        <br>• <strong>صلاحية رؤية الأسعار:</strong> يرى الأسعار والمصاريف دون رؤية نسبة المدير.
+        <br>• <strong>صلاحيات كاملة:</strong> يرى ويضيف ويعدّل الإعلانات والأسعار والمصاريف.
+        <br>• <strong>صلاحية رؤية الأسعار:</strong> يرى الأسعار والمصاريف.
         <br>• <strong>إضافة إعلان وتحديد (تم التصوير / تم التسليم):</strong> يضيف إعلانات ويحدد فقط حالة التصوير أو التسليم للمونتاج.
       </p>
       <div class="table-wrap">
@@ -884,15 +909,14 @@
     const ADMIN_EMAIL = "odai.alaa99@gmail.com".toLowerCase();
     const STAFF_DOMAIN = "khawater.local";
     const TELEGRAM_BOT_TOKEN = "9252378731:AAEL2qVmirK3C7PnGDq6h2Usk8jEEAuGc_0";
-    // أضف معرفات باقي الموظفين هنا بعد أن يضغطوا Start على البوت
     const TELEGRAM_CHAT_IDS = [
       "8046947231", // حساب المدير
-      "7078721599"  // Abd Alraheem Diab (@Raheemdiab)
+      "7078721599"  // Abd Alraheem Diab (@Raheemdiab)[span_1](start_span)[span_1](end_span)
     ];
 
     const ROLE_LABELS = {
-      owner: "مدير النظام (صلاحيات كاملة + نسبة المدير)",
-      full_no_rate: "صلاحيات كاملة (بدون نسبة المدير)",
+      owner: "مدير النظام (صلاحيات كاملة)",
+      full_no_rate: "صلاحيات كاملة",
       prices_viewer: "صلاحية رؤية الأسعار",
       shoot_delivery_only: "إضافة إعلان وتحديد (تم التصوير / تم التسليم)"
     };
@@ -1044,6 +1068,7 @@
         `🏢 <b>العميل:</b> ${escapeHtml(apptData?.client || "-")}\n` +
         `🗓 <b>اليوم:</b> ${escapeHtml(apptData?.date || "-")} | ⏰ <b>الساعة:</b> ${escapeHtml(apptData?.timeFrom || "-")}\n` +
         `📍 <b>الموقع:</b> ${escapeHtml(apptData?.location || "-")}\n` +
+        `🚁 <b>الدرون:</b> ${escapeHtml(apptData?.droneOption || "من غير درون")} | 🎭 <b>الوجه الإعلاني:</b> ${escapeHtml(apptData?.adFaceOption || "من غير وجه إعلاني")}\n` +
         `📊 <b>الحالة الجديدة:</b> <b>${escapeHtml(nextStatus)}</b> (السابقة: ${escapeHtml(prevStatus)})\n` +
         `👤 <b>تم التحديث بواسطة:</b> ${escapeHtml(actorName)}`;
 
@@ -1079,6 +1104,7 @@
             `🗓 <b>اليوم:</b> ${escapeHtml(appt.date)} | ⏰ <b>الساعة:</b> ${escapeHtml(appt.timeFrom)}\n` +
             `🏢 <b>العميل:</b> ${escapeHtml(appt.client || "")}\n` +
             `📍 <b>الموقع:</b> ${escapeHtml(appt.location || "")}\n` +
+            `🚁 <b>الدرون:</b> ${escapeHtml(appt.droneOption || "من غير درون")} | 🎭 <b>الوجه الإعلاني:</b> ${escapeHtml(appt.adFaceOption || "من غير وجه إعلاني")}\n` +
             `📊 <b>الحالة:</b> ${escapeHtml(appt.status || "قيد الانتظار")}`;
 
           await sendTelegramNotification(msg);
@@ -1261,12 +1287,12 @@
       el("roleBadge").className = "badge " + (isOwner || userRole === "full_no_rate" ? "badge-admin" : "badge-staff");
 
       if (canSeePrices) {
-        el("pricePermBadge").textContent = "💰 صلاحية رؤية الأسعار: مفعّلة";
+        el("pricePermBadge").textContent = "صلاحية رؤية الأسعار: مفعّلة";
         el("pricePermBadge").className = "badge badge-price-yes";
         el("priceFieldsSection").classList.remove("hidden");
         el("shootingTotalCard").classList.remove("hidden");
       } else {
-        el("pricePermBadge").textContent = "🔒 الأسعار مخفية";
+        el("pricePermBadge").textContent = "الأسعار مخفية";
         el("pricePermBadge").className = "badge badge-price-no";
         el("priceFieldsSection").classList.add("hidden");
         el("shootingTotalCard").classList.add("hidden");
@@ -1396,7 +1422,7 @@
                 ? '<span style="color:var(--muted-text); font-size:0.8rem;">حساب المدير</span>'
                 : `
                   <select class="role-select" data-uid="${escapeHtml(u.id)}" style="width:auto; padding:5px 8px; font-size:0.82rem;">
-                    <option value="full_no_rate" ${caps.role === "full_no_rate" ? "selected" : ""}>صلاحيات كاملة (بدون نسبة المدير)</option>
+                    <option value="full_no_rate" ${caps.role === "full_no_rate" ? "selected" : ""}>صلاحيات كاملة</option>
                     <option value="prices_viewer" ${caps.role === "prices_viewer" ? "selected" : ""}>صلاحية رؤية الأسعار</option>
                     <option value="shoot_delivery_only" ${caps.role === "shoot_delivery_only" ? "selected" : ""}>إضافة إعلان وتحديد (تم التصوير / تم التسليم)</option>
                   </select>
@@ -1440,6 +1466,8 @@
       const client = el("apptClient").value.trim();
       const location = el("apptLocation").value.trim();
       const phone = el("apptPhone").value.trim();
+      const droneOption = el("apptDrone").value;
+      const adFaceOption = el("apptAdFace").value;
       const notes = el("apptNotes").value.trim();
 
       const totalPrice = canSeePrices ? Number(el("apptTotalPrice").value || 0) : 0;
@@ -1458,6 +1486,8 @@
         client,
         location,
         phone,
+        droneOption,
+        adFaceOption,
         notes,
         updatedAt: new Date().toISOString()
       };
@@ -1501,7 +1531,8 @@
             `📌 <b>الإعلان:</b> ${escapeHtml(title)}\n` +
             `🗓 <b>اليوم:</b> ${escapeHtml(date)} | ⏰ <b>الساعة:</b> ${escapeHtml(timeFrom)}${timeTo ? " - " + escapeHtml(timeTo) : ""}\n` +
             `🏢 <b>العميل:</b> ${escapeHtml(client)}\n` +
-            `📍 <b>الموقع:</b> ${escapeHtml(location)}` +
+            `📍 <b>الموقع:</b> ${escapeHtml(location)}\n` +
+            `🚁 <b>الدرون:</b> ${escapeHtml(droneOption)} | 🎭 <b>الوجه الإعلاني:</b> ${escapeHtml(adFaceOption)}` +
             priceLine +
             (notes ? `\n📝 <b>ملاحظات:</b> ${escapeHtml(notes)}` : "");
 
@@ -1520,6 +1551,8 @@
       el("appointmentForm").reset();
       el("editApptId").value = "";
       el("apptStatus").value = "قيد الانتظار";
+      el("apptDrone").value = "من غير درون";
+      el("apptAdFace").value = "من غير وجه إعلاني";
       el("formHeading").textContent = "إضافة إعلان جديد";
       el("cancelEditBtn").classList.add("hidden");
       el("saveApptBtn").textContent = "حفظ الإعلان وإرسال إشعار تيليجرام";
@@ -1638,7 +1671,7 @@
         if (dateVal && a.date !== dateVal) return false;
         if (statusVal !== "ALL" && (a.status || "قيد الانتظار") !== statusVal) return false;
         if (searchVal) {
-          const hay = `${a.title || ""} ${a.client || ""} ${a.location || ""} ${a.createdByName || ""} ${a.notes || ""} ${a.status || ""}`.toLowerCase();
+          const hay = `${a.title || ""} ${a.client || ""} ${a.location || ""} ${a.createdByName || ""} ${a.notes || ""} ${a.status || ""} ${a.droneOption || ""} ${a.adFaceOption || ""}`.toLowerCase();
           if (!hay.includes(searchVal)) return false;
         }
         return true;
@@ -1654,6 +1687,8 @@
 
       filtered.forEach((a) => {
         const currentStatus = a.status || "قيد الانتظار";
+        const droneText = a.droneOption || "من غير درون";
+        const adFaceText = a.adFaceOption || "من غير وجه إعلاني";
 
         const total = Number(a.totalPrice || 0);
         const paid = Number(a.paidAmount || 0);
@@ -1688,6 +1723,8 @@
             <div class="appt-title">${escapeHtml(a.title)}</div>
             <div class="badges-group">
               <span class="type-pill">إعلان تجاري</span>
+              <span class="option-pill">${escapeHtml(droneText)}</span>
+              <span class="option-pill">${escapeHtml(adFaceText)}</span>
               <span class="${getStatusClass(currentStatus)}">${escapeHtml(currentStatus)}</span>
             </div>
           </div>
@@ -1744,6 +1781,8 @@
           el("apptClient").value = item.client || "";
           el("apptLocation").value = item.location || "";
           el("apptPhone").value = item.phone || "";
+          el("apptDrone").value = item.droneOption || "من غير درون";
+          el("apptAdFace").value = item.adFaceOption || "من غير وجه إعلاني";
           el("apptNotes").value = item.notes || "";
           if (canSeePrices) {
             el("apptTotalPrice").value = item.totalPrice ?? "";
